@@ -160,19 +160,19 @@ function toolUse() {
 
 function perSession(mode) {
   const body = [];
-  const tally = { win: 0, loss: 0, tie: 0 };
+  const tally = { win: 0, loss: 0, tie: 0, incomplete: 0 };
   for (const s of sessions) {
     const get = (cell) => mean(runs.filter((r) => r.session === s && r.cell === cell).map((r) => poolScore([r], mode).score));
     const plugin = get('plugin');
     const native = get('native');
     const full = get('full');
     const delta = plugin - native;
-    const verdict = Math.abs(delta) < TIE ? 'tie' : delta > 0 ? 'win' : 'loss';
+    const verdict = !Number.isFinite(delta) ? 'incomplete' : Math.abs(delta) < TIE ? 'tie' : delta > 0 ? 'win' : 'loss';
     tally[verdict]++;
     const tokens = (cell) => mean(runs.filter((r) => r.session === s && r.cell === cell).map((r) => r.row.tokensAfter));
     body.push([s, fmt(full), fmt(native), fmt(plugin), fmt(delta, 3), verdict, `${fmt(tokens('native'), 0)} / ${fmt(tokens('plugin'), 0)}`]);
   }
-  return `${table(['session', 'full', 'native', 'plugin', 'plugin - native', `verdict (tie < ${TIE})`, 'tokens after native / plugin'], body)}\n\nplugin vs native: ${tally.win} wins, ${tally.loss} losses, ${tally.tie} ties`;
+  return `${table(['session', 'full', 'native', 'plugin', 'plugin - native', `verdict (tie < ${TIE})`, 'tokens after native / plugin'], body)}\n\nplugin vs native: ${tally.win} wins, ${tally.loss} losses, ${tally.tie} ties${tally.incomplete ? `, ${tally.incomplete} incomplete` : ''}`;
 }
 
 console.log(`runs: ${runs.length} valid in ${sessions.length} sessions (${sessions.join(', ')}); hand-back counted in ${[...handbackSessions].join(', ')}`);
