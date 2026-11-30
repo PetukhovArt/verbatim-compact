@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.1 (2026-11-30)
+
 - Markers in the compacted history and the hook file now say verbatim-compact; markers an earlier version left in a session are still read
 
 ## 0.2.0 (2026-11-30)

@@ -1,6 +1,6 @@
 {
   "name": "verbatim-compact",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Verbatim compaction for Claude Code sessions: old turns are folded into an index and saved to disk instead of the history being retold.",
   "license": "MIT",
   "userConfig": {
