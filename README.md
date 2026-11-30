@@ -21,6 +21,25 @@ Old turns are folded into an index and saved to disk, so the agent keeps the rea
 - **Nothing is lost.** The full text of every folded turn is saved in the session folder, and the index entry points at its lines, so the agent reads back only the part it needs.
 - **No summary model by default.** Folding runs on rules; a small model only picks which narration sentences stay.
 
+## Results
+
+One compaction of a real session window (8 sessions, 3 runs per variant). A model writes questions about the cut part of the window (decisions, work state, ids, user instructions, file locations, subagent results), another model answers them from the compacted history, and a third grades the answers.
+
+| | No compaction | Built-in `/compact` | verbatim-compact |
+|---|---|---|---|
+| Score, answers may Read and Grep the saved copies | 0.93 | 0.62 (0.51–0.68) | **0.90** (0.90–0.91) |
+| Score, no tools | 0.91 | 0.30 | **0.74** |
+| Context after compaction | 128k tokens | 5k (−96%) | 43k (−66%) |
+| Time and cost of one compaction | — | 50 s, $0.31 | 8 s, $0.0007 |
+
+verbatim-compact wins in 7 sessions and ties in 1 (where the built-in summary loses almost nothing). It is strongest on decisions (0.98 vs 0.58) and work state (0.98 vs 0.56), and weaker than the built-in summary on subagent results (0.36 vs 0.49).
+
+Three compactions in a row, as auto-compaction does in a long session (3 sessions; 3 runs for the plugin, 1 for the built-in summary; questions mostly about the first window): 0.75 vs 0.57 with tools, 0.45 vs 0.17 without.
+
+**Known limit.** The plugin keeps more, so its context grows with every compaction: about 8k tokens each, 63–78k after five. Shortening old index entries stopped the growth but lowered the scores, so it is not in the plugin. In a session with ten or more compactions, start a new session or run `/compact native` once.
+
+The bench is in [`dev/evals/bench`](dev/evals/bench): `run.mjs` for one compaction, `chain.mjs` for a chain.
+
 ## How it works
 
 ```mermaid
