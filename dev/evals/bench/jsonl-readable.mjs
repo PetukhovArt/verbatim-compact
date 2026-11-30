@@ -19,7 +19,7 @@ for (let n = Number(from); n <= Number(to); n++) {
     else if (b.type === 'tool_use') parts.push(`=== L${n} · assistant · tool_use ${b.name} (${b.id}) ===\n${JSON.stringify(b.input, null, 2)}`);
     else if (b.type === 'tool_result') {
       const text = resultText(b.content);
-      const mark = text.includes('[claude-compact:') ? ' · TRUNCATED' : '';
+      const mark = /\[(?:verbatim|claude)-compact:/.test(text) ? ' · TRUNCATED' : '';
       parts.push(`=== L${n} · user · tool_result (${b.tool_use_id})${b.is_error ? ' · error' : ''}${mark} ===\n${text}`);
     }
   }

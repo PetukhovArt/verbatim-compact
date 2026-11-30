@@ -475,7 +475,7 @@ function notify(
 ): void {
   // The engine prefixes a plugin's log lines with its name already.
   $.ui.log(text);
-  $.ui.toast(`claude-compact: ${text}`, { timeoutMs: 15_000 });
+  $.ui.toast(`verbatim-compact: ${text}`, { timeoutMs: 15_000 });
 }
 
 export const register: Register = (on: On, options: PluginOptions) => {
@@ -537,7 +537,7 @@ export const register: Register = (on: On, options: PluginOptions) => {
         return next(event);
       }
       notify($, `${trigger}: compaction skipped (${reason})`);
-      return { skip: `claude-compact: ${reason}` };
+      return { skip: `verbatim-compact: ${reason}` };
     }
   });
 };

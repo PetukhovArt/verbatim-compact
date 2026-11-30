@@ -337,6 +337,6 @@ export function fitState(
   if (fits()) return fitted(history, tokens, 'old calls merged');
 
   throw new Error(
-    `history too large for claude-compact (~${tokens} tokens after truncation, limit ${options.maxStateTokens})`,
+    `history too large for verbatim-compact (~${tokens} tokens after truncation, limit ${options.maxStateTokens})`,
   );
 }

@@ -1,3 +1,4 @@
+import { startsWithMark } from './mark.js';
 import { isPinned } from './state.js';
 import type { Message, ToolCall } from './types.js';
 
@@ -172,7 +173,7 @@ export function repeatedTexts(messages: readonly Message[], preserveRecentMessag
       previous = undefined;
       close();
     }
-    if (message.role !== 'assistant' || message.toolUses.length > 0 || !text || text.startsWith('[claude-compact:')) return;
+    if (message.role !== 'assistant' || message.toolUses.length > 0 || !text || startsWithMark(text, ':')) return;
     if (previous !== undefined && overlap(messages[previous]!.text, text) >= REPEAT_OVERLAP) run.push(previous);
     else close();
     previous = isPinned(index, messages.length, preserveRecentMessages) ? undefined : index;

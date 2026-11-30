@@ -7,7 +7,7 @@ import {
   resolveHookConfig,
   summarize,
   toSessionMessages,
-} from '../hooks/claude-compact.ts';
+} from '../hooks/verbatim-compact.ts';
 import { applyDecisions } from '../src/compact.ts';
 import type { Message } from '../src/types.ts';
 

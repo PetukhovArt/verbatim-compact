@@ -348,7 +348,7 @@ describe('offload', () => {
     expect(output.messages[7]?.toolResults?.[0]).toEqual({
       tool_use_id: 'tool-3',
       isError: true,
-      text: `${'x'.repeat(500)}\n[claude-compact: lines with identifiers or errors from the rest]\nerror TS2322 in src/b.ts:7\n[claude-compact: full output (${bigError.length} chars) saved to ${path}; Read it if needed]`,
+      text: `${'x'.repeat(500)}\n[verbatim-compact: lines with identifiers or errors from the rest]\nerror TS2322 in src/b.ts:7\n[verbatim-compact: full output (${bigError.length} chars) saved to ${path}; Read it if needed]`,
     });
     expect(output.messages[6]?.toolUses[0]).toMatchObject({
       input: { command: 'npm test' },
@@ -413,9 +413,13 @@ describe('offload', () => {
       offloadTo(files),
     );
     expect(files.size).toBe(0);
-    expect(noted.messages[4]?.toolResults?.[0]?.text).toMatch(
-      new RegExp(`^\\[claude-compact: full output \\(${content.length} chars\\) saved to /home/u/\\.claude/compact-offload/s1/r\\.txt; Read it if needed\\] · Read src/x\\.ts`),
-    );
+    const notedMark = new RegExp(`^\\[verbatim-compact: full output \\(${content.length} chars\\) saved to /home/u/\\.claude/compact-offload/s1/r\\.txt; Read it if needed\\] · Read src/x\\.ts`);
+    expect(noted.messages[4]?.toolResults?.[0]?.text).toMatch(notedMark);
+
+    const legacy = JSON.parse(JSON.stringify(once.messages).replaceAll('[verbatim-compact', '[claude-compact'));
+    const notedLegacy = await compact(legacy, fakeJev(() => 0.1), { ...options, format: 'note-only', reshorten: true }, offloadTo(files));
+    expect(files.size).toBe(0);
+    expect(notedLegacy.messages[4]?.toolResults?.[0]?.text).toMatch(notedMark);
   });
 
   it('keeps a result whole when its write fails or no offload is given', async () => {
@@ -484,7 +488,7 @@ describe('compact', () => {
       { dir: '/tmp', write: async () => {} },
       briefAsker,
     );
-    const index = output.messages.findIndex((m) => m.text.startsWith('[claude-compact brief]'));
+    const index = output.messages.findIndex((m) => m.text.startsWith('[verbatim-compact brief]'));
     expect(index).toBe(4);
     expect(output.messages[index + 1]?.toolUses[0]?.tool_use_id).toBe('tool-2');
     expect(output.messages[index]?.text).toContain('"pointer": "tool-2"');
@@ -505,7 +509,7 @@ describe('compact', () => {
       },
       { dir: '/tmp', write: async () => {} },
     );
-    const notes = output.messages.find((m) => m.text.startsWith('[claude-compact notes]'));
+    const notes = output.messages.find((m) => m.text.startsWith('[verbatim-compact notes]'));
     expect(notes?.text).toContain('- also check c.ts');
     expect(notes?.text).not.toContain('keep it short');
   });
@@ -558,7 +562,7 @@ describe('compact', () => {
       { dir: '/tmp', write: async () => {} },
     );
     expect(output.messages[2]?.toolResults?.[0]?.text).toBe(
-      '[claude-compact: image dropped to save context, C:/tmp/old.png, 800x600. The Read returned it and you viewed it before the drop, so what you said about it stands; Read the file to see it again]',
+      '[verbatim-compact: image dropped to save context, C:/tmp/old.png, 800x600. The Read returned it and you viewed it before the drop, so what you said about it stands; Read the file to see it again]',
     );
     expect(output.messages[4]?.toolResults?.[0]?.text).toContain('image dropped to save context, C:/tmp/new.png');
     expect(output.messages[4]?.toolResults?.[1]).toBe(messages[4]!.toolResults![1]);

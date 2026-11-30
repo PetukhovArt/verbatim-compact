@@ -8,6 +8,7 @@ import {
   renderTranscript,
   truncate,
 } from './state.js';
+import { includesMark, MARK, MARK_PATTERN, startsWithMark } from './mark.js';
 import { closedStageFoldsBefore, INDEX_PREFIX, pickedNarration, stageDigests, turnIndexFoldsBefore, withFoldsApplied } from './fold.js';
 import { EDIT_TOOLS, repeatedTexts, sourceCuts, type Repeat, type SourceCut } from './source.js';
 import type {
@@ -277,7 +278,7 @@ export function salvageLines(text: string, maxLines = 40, maxChars = 3000): stri
 }
 
 /** Marks a result already shortened by an earlier compaction; such a result is final. */
-const TRUNCATED_MARK = '[claude-compact: full output';
+const TRUNCATED_MARK = `[${MARK}: full output`;
 
 /** The saved-copy marker; without a `path` (short markers) the notes message names the dir. */
 function savedMark(chars: number, path: string): string {
@@ -289,18 +290,18 @@ function savedMark(chars: number, path: string): string {
  * back by `LEVEL_MARK`, then where the full copy went.
  */
 function levelMark(level: number, pointer: string, chars: number, path: string, part: 'input' | 'output'): string {
-  return `[claude-compact: L${level} ${pointer} | full ${part} (${chars} chars) saved${path ? ` to ${path}; Read it if needed` : ''}]`;
+  return `[${MARK}: L${level} ${pointer} | full ${part} (${chars} chars) saved${path ? ` to ${path}; Read it if needed` : ''}]`;
 }
 
 /** Level, pointer and full size of a `levelMark`; the pointer may hold `|`, so it is matched up to the last one. */
-const LEVEL_MARK = /\[claude-compact: L(\d) (.*) \| full (?:input|output) \((\d+) chars\) saved/;
+const LEVEL_MARK = new RegExp(`\\[${MARK_PATTERN}: L(\\d) (.*) \\| full (?:input|output) \\((\\d+) chars\\) saved`);
 
 /** Marks an image result an earlier compaction dropped; such a result is final. */
-const IMAGE_MARK = '[claude-compact: image dropped';
+const IMAGE_MARK = `[${MARK}: image dropped`;
 
 /** Whether an earlier compaction already cut this result. */
 const isMarked = (text: string): boolean =>
-  text.includes(TRUNCATED_MARK) || text.includes(IMAGE_MARK) || LEVEL_MARK.test(text);
+  includesMark(text, ': full output') || includesMark(text, ': image dropped') || LEVEL_MARK.test(text);
 
 /** What a dropped image result reads instead: its file and size; the file itself is the saved copy. */
 function imageMark(call: ToolCall, image: NonNullable<ToolResult['image']>): string {
@@ -356,7 +357,7 @@ export function truncatedResultText(
   return [
     text.slice(0, headChars),
     lines.length > 0
-      ? `[claude-compact: lines with identifiers or errors from the rest]\n${lines.join('\n')}`
+      ? `[${MARK}: lines with identifiers or errors from the rest]\n${lines.join('\n')}`
       : '',
     savedMark(text.length, path),
   ]
@@ -501,7 +502,7 @@ function resultText(messages: readonly Message[], call: ToolCall): string {
   return toolResult(messages, call)?.text ?? '';
 }
 
-const SAVED_MARK = /\[claude-compact: full output \((\d+) chars\) saved(?: to (.+?); Read it if needed)?\]/;
+const SAVED_MARK = new RegExp(`\\[${MARK_PATTERN}: full output \\((\\d+) chars\\) saved(?: to (.+?); Read it if needed)?\\]`);
 
 /**
  * A result an earlier compaction shortened, shortened again per `format` from
@@ -519,7 +520,7 @@ function reshortened(
   const [, fullChars, path = ''] = mark;
   const rest = text
     .split('\n')
-    .filter((line) => !line.startsWith('[claude-compact:'))
+    .filter((line) => !startsWithMark(line, ':'))
     .join('\n');
   // The marker names the size of the full output, not of what is left.
   const markPath = options.shortMarkers ? '' : path;
@@ -662,13 +663,13 @@ function keptEdits(calls: readonly ToolCall[], count: number): Set<string> {
   return new Set(count > 0 ? edits.slice(-count).map((call) => call.id) : []);
 }
 
-export const NOTES_PREFIX = '[claude-compact notes]';
+export const NOTES_PREFIX = `[${MARK} notes]`;
 /**
  * What an assistant text a later one repeats is replaced with under `source`
  * or `supersede`: its place in the run, so the run's length survives.
  */
 const repeatedMark = (repeat: Repeat): string =>
-  `[claude-compact: L1 repeat ${repeat.nth}/${repeat.of}, the last one kept]`;
+  `[${MARK}: L1 repeat ${repeat.nth}/${repeat.of}, the last one kept]`;
 
 /**
  * The notes message: the offload dir (short markers) and the queued prompts
@@ -731,7 +732,7 @@ const BRIEF_SYSTEM = `You write the brief a coding assistant resumes from after 
 {"goal": string, "stage": string, "next_steps": string[], "key_facts": [{"fact": string, "pointer": string}]}
 goal: the task being worked on; an explicit_goal, when given, is the goal and comes first, word for word. stage: where the work stands now. next_steps: what the assistant does next, in order. key_facts: at most 40 facts it will need (identifiers, paths, branches, commit hashes, decisions and their reasons, the user's constraints), each copied exactly, pointer = the id of the tool call holding it, or "" when the fact comes from conversation text.`;
 const BRIEF_MAX_TOKENS = 4000;
-export const BRIEF_PREFIX = '[claude-compact brief]';
+export const BRIEF_PREFIX = `[${MARK} brief]`;
 
 /** Reads the brief's JSON out of a reply; throws when there is none. */
 export function parseBrief(text: string): Brief {

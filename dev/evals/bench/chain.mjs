@@ -350,7 +350,7 @@ function jsonOf(text) {
 }
 
 const SYSTEM_TOOLS = (tools) =>
-  `You answer questions about a coding-assistant conversation, as the assistant would when it resumes: from the conversation and the files it names, which you open with ${tools}. Parts of the conversation were cut and saved: a "[claude-compact" marker or notes message names the saved copy (a path, or a directory plus the call's tool_use_id), and a summary may name the full transcript file. When the conversation does not hold an answer, open the saved copies and files that the topic points to before answering. Answer "unknown" only when they do not hold it either. Never guess.`;
+  `You answer questions about a coding-assistant conversation, as the assistant would when it resumes: from the conversation and the files it names, which you open with ${tools}. Parts of the conversation were cut and saved: a "[verbatim-compact" marker or notes message names the saved copy (a path, or a directory plus the call's tool_use_id), and a summary may name the full transcript file. When the conversation does not hold an answer, open the saved copies and files that the topic points to before answering. Answer "unknown" only when they do not hold it either. Never guess.`;
 const SYSTEM_PLAIN = 'You answer questions about a coding-assistant conversation from that conversation alone. When it does not contain the answer, answer "unknown". Never guess.';
 
 async function answer() {

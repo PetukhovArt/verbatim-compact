@@ -67,7 +67,7 @@ flowchart TD
 
 Nothing else to set: `/compact` and auto-compaction now go through the plugin, and `/compact native` still gives the built-in summary. `/plugin` shows "1 mod active" when it is loaded.
 
-Works in the CLI, the JetBrains plugin, the Desktop Code tab (not in WSL or SSH sessions) and the VS Code extension. Like every mod, it runs inside Claude Code with your permissions: read [`plugin/hooks/claude-compact.ts`](plugin/hooks/claude-compact.ts) before you install it. `disableAllHooks` or the managed setting `allowManagedModsOnly` turn it off.
+Works in the CLI, the JetBrains plugin, the Desktop Code tab (not in WSL or SSH sessions) and the VS Code extension. Like every mod, it runs inside Claude Code with your permissions: read [`plugin/hooks/verbatim-compact.ts`](plugin/hooks/verbatim-compact.ts) before you install it. `disableAllHooks` or the managed setting `allowManagedModsOnly` turn it off.
 
 <details><summary><b>Options</b></summary>
 

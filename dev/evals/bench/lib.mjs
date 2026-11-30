@@ -19,5 +19,5 @@ registerHooks({
 const plugin = process.env.COMPACT_PLUGIN ? pathToFileURL(resolve(process.env.COMPACT_PLUGIN)).href : '../../../plugin';
 export const compactLib = await import(`${plugin}/src/compact.ts`);
 export const stateLib = await import(`${plugin}/src/state.ts`);
-export const hookLib = await import(`${plugin}/hooks/claude-compact.ts`);
+export const hookLib = await import(`${plugin}/hooks/verbatim-compact.ts`);
 export const stagesLib = await import(`${plugin}/src/stages.ts`);

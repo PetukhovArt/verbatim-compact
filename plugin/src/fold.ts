@@ -4,10 +4,12 @@ import { detectStages, type Stage } from './stages.js';
 import { renderTranscript, truncate } from './state.js';
 import type { FoldStyle, Message, PickPrompt, QueuedPrompt, ToolUse } from './types.js';
 
-export const FOLD_PREFIX = '[claude-compact: L3 stage fold';
+import { MARK, MARK_PATTERN, startsWithMark } from './mark.js';
+
+export const FOLD_PREFIX = `[${MARK}: L3 stage fold`;
 
 const HAND_BACK = /<task-notification>|\[Subagent hand-back\]|<agent-message/;
-const PLUGIN_INSERT = /^\[claude-compact (?:notes|brief)\]/;
+const PLUGIN_INSERT = new RegExp(`^\\[${MARK_PATTERN} (?:notes|brief)\\]`);
 const FETCH_COMMAND = /\b(?:glab|gh|jira|curl|git\s+(?:log|show|status|diff))\b|atlassian|jira-tools/;
 const OUTPUT_FILE = /<output-file>([^<]+)<\/output-file>|^output_file: (.+)$/m;
 const TASK_NOTIFICATION = /<task-notification>[\s\S]*?(?:<\/task-notification>|$)/g;
@@ -276,7 +278,7 @@ export function closedStageFoldsBefore(
   return folds;
 }
 
-export const INDEX_PREFIX = '[claude-compact: L3 index';
+export const INDEX_PREFIX = `[${MARK}: L3 index`;
 
 const STATE_CHANGING_COMMAND =
   /\bgit\s+(?:commit|push|checkout|switch|merge|rebase|reset|revert|cherry-pick|stash|branch|tag|worktree)\b|\b(?:glab|gh)\s+(?:mr|pr|issue)\s+(?:create|update|edit|merge|note|comment|approve|close)\b|\b(?:rm|mv|mkdir)\s|\b(?:npm|pnpm|yarn|bun)\s+(?:i|install|add|remove)\b/;
@@ -295,7 +297,7 @@ const STATE_COMMAND_CHARS = 200;
 const INDEX_MIN_FOLDED_CHARS = 2000;
 
 const isFoldEntry = (message: Message): boolean =>
-  message.toolUses.length === 0 && (message.text.startsWith(INDEX_PREFIX) || message.text.startsWith(FOLD_PREFIX));
+  message.toolUses.length === 0 && (startsWithMark(message.text, ': L3 index') || startsWithMark(message.text, ': L3 stage fold'));
 
 function foldableIntoIndex(message: Message): boolean {
   if (isFoldEntry(message)) return false;
