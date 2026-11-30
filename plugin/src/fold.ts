@@ -458,7 +458,6 @@ const ENTRY_SECTION = /^(Changed \(|Ran: |Fetched \(|Read: |User(?: \(queued\)| 
 const ENTRY_TURN_FILE = /saved (?:to|as) (\S+\.txt)/;
 const ENTRY_CALLS = /(\d+) calls folded/;
 const ENTRY_LINE_MARK = / @L\d+$/;
-const SHORT_REPLY_CHARS = 1500;
 const SHORT_CHANGED_FILES = 20;
 const SHORT_CHANGED_SEGMENTS = 2;
 
@@ -470,15 +469,6 @@ function shortChangedLine(line: string): string {
   const unique = [...new Set(targets.filter(Boolean))];
   const more = unique.length > SHORT_CHANGED_FILES ? ` · +${unique.length - SHORT_CHANGED_FILES} more` : '';
   return `Changed: ${unique.slice(0, SHORT_CHANGED_FILES).join(' · ')}${more}`;
-}
-
-function shortReply(lines: readonly string[]): string {
-  let head = '';
-  for (const paragraph of lines.slice(1).join('\n').trim().split(/\n\s*\n/)) {
-    if (head && head.length + paragraph.length > SHORT_REPLY_CHARS) break;
-    head += head ? `\n\n${paragraph}` : paragraph;
-  }
-  return `Replied:\n${truncate(head, SHORT_REPLY_CHARS)}`;
 }
 
 function shortIndexEntry(text: string, offloadDir: string): string | undefined {
@@ -495,10 +485,9 @@ function shortIndexEntry(text: string, offloadDir: string): string | undefined {
   const calls = ENTRY_CALLS.exec(header)?.[1];
   const kept = sections.flatMap(({ kind, lines }) => {
     if (kind.startsWith('Changed')) return [shortChangedLine(lines[0]!)];
-    if (kind.startsWith('Replied')) return [shortReply(lines)];
-    return /^(?:User|Hand-back|Noted)/.test(kind) ? [lines.join('\n')] : [];
+    return /^(?:User|Hand-back|Noted|Replied)/.test(kind) ? [lines.join('\n')] : [];
   });
-  const shortened = [`${INDEX_SHORT_PREFIX} | ${calls ? `${calls} calls folded; ` : ''}commands, outputs and the rest of the reply are in ${pointer}: Grep or Read it]`, ...kept].join('\n');
+  const shortened = [`${INDEX_SHORT_PREFIX} | ${calls ? `${calls} calls folded; ` : ''}commands, reads and outputs are in ${pointer}: Grep or Read it]`, ...kept].join('\n');
   return shortened.length < text.length ? shortened : undefined;
 }
 
