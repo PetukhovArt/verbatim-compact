@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 (2026-11-30)
+
 - Fixed the plugin description: no model scores tool calls by default
 - Renamed to verbatim-compact: a third-party plugin name cannot start with `claude-`. Reinstall with `/plugin install verbatim-compact@verbatim-compact`
 
