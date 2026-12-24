@@ -17,9 +17,9 @@ Old turns are folded into an index and saved to disk, so the agent keeps the rea
 
 ## Why verbatim-compact
 
-- **No retold history.** The built-in `/compact` replaces the conversation with a model's summary. verbatim-compact keeps the newest calls as they are and folds each older turn into an index entry: your words, changed files, commands, decisions and hand-backs.
-- **Nothing is lost.** The full text of every folded turn is saved in the session folder, and the index entry points at its lines, so the agent reads back only the part it needs.
-- **No summary model by default.** Folding runs on rules; a small model only picks which narration sentences stay.
+- The built-in `/compact` replaces the conversation with a model's summary. verbatim-compact keeps the newest calls intact and folds each older turn into an index entry: your words, changed files, commands, decisions and hand-backs.
+- The full text of every folded turn is saved in the session folder, and each index entry points at its line numbers so the agent reads back only the part it needs.
+- Folding runs on deterministic rules by default; a small model only picks which narration sentences stay.
 
 ## Results
 
